@@ -14,6 +14,4 @@ android.minapi = 21
 android.ndk = 25b
 android.archs = arm64-v8a
 android.accept_sdk_license = True
-android.skip_update = True
-android.sdk_path = /usr/local/lib/android/sdk
-android.build_tools_version = 34.0.0
+android.skip_update = False
