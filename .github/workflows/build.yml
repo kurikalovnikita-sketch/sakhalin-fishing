@@ -11,9 +11,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check buildozer.spec
+      - name: Check repo contents
         run: |
+          echo "--- Files in repo root: ---"
           ls -la
+          echo "--- buildozer.spec: ---"
           cat buildozer.spec || echo "!!! buildozer.spec NOT FOUND !!!"
 
       - uses: actions/setup-python@v5
@@ -34,6 +36,18 @@ jobs:
         run: |
           pip install --upgrade pip wheel setuptools
           pip install buildozer cython==0.29.36
+
+      - name: Force build-tools version in spec
+        run: |
+          # Если buildozer.spec существует — принудительно ставим рабочую версию build-tools
+          if [ -f buildozer.spec ]; then
+            sed -i '/^\s*#\?\s*android.build_tools_version/d' buildozer.spec
+            sed -i '/^\[app\]/a android.build_tools_version = 34.0.0' buildozer.spec
+          else
+            echo "!!! buildozer.spec отсутствует — buildozer создаст свой с ошибочной версией !!!"
+          fi
+          echo "--- Проверка версии build-tools в spec: ---"
+          grep -n build_tools_version buildozer.spec || true
 
       - name: Build APK
         env:
