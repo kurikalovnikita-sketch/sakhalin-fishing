@@ -32,9 +32,10 @@ jobs:
           yes | sdkmanager --licenses
           sdkmanager "platforms;android-33" "build-tools;34.0.0"
 
-      - name: Add build-tools to PATH
+      - name: Verify Android SDK and aidl
         run: |
-          echo "$ANDROID_HOME/build-tools/34.0.0" >> $GITHUB_PATH
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          ls -la $ANDROID_SDK_ROOT/build-tools/34.0.0/aidl || true
 
       - name: Install system dependencies
         run: |
