@@ -11,6 +11,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check buildozer.spec
+        run: |
+          ls -la
+          cat buildozer.spec || echo "!!! buildozer.spec NOT FOUND !!!"
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
@@ -31,6 +36,8 @@ jobs:
           pip install buildozer cython==0.29.36
 
       - name: Build APK
+        env:
+          APP_ANDROID_BUILD_TOOLS_VERSION: "34.0.0"
         run: |
           echo y | buildozer -v android debug
 
