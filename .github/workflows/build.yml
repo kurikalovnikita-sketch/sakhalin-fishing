@@ -32,6 +32,10 @@ jobs:
           yes | sdkmanager --licenses
           sdkmanager "platforms;android-33" "build-tools;34.0.0"
 
+      - name: Add build-tools to PATH
+        run: |
+          echo "$ANDROID_HOME/build-tools/34.0.0" >> $GITHUB_PATH
+
       - name: Install system dependencies
         run: |
           sudo apt-get update
@@ -45,7 +49,7 @@ jobs:
       - name: Build APK
         run: |
           export JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64
-          echo y | buildozer -v android debug
+          buildozer -v android debug
 
       - uses: actions/upload-artifact@v4
         with:
