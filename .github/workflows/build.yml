@@ -11,12 +11,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check repo contents
+      - name: Diagnostics
         run: |
           echo "--- Files in repo root: ---"
           ls -la
-          echo "--- buildozer.spec: ---"
-          cat buildozer.spec || echo "!!! buildozer.spec NOT FOUND !!!"
+          echo "--- build_tools_version in spec: ---"
+          grep -n build_tools_version buildozer.spec || echo "!!! строки нет в spec !!!"
 
       - uses: actions/setup-python@v5
         with:
@@ -37,17 +37,22 @@ jobs:
           pip install --upgrade pip wheel setuptools
           pip install buildozer cython==0.29.36
 
-      - name: Force build-tools version in spec
+      - name: Force build-tools 34.0.0
+        env:
+          APP_ANDROID_BUILD_TOOLS_VERSION: "34.0.0"
         run: |
-          # Если buildozer.spec существует — принудительно ставим рабочую версию build-tools
-          if [ -f buildozer.spec ]; then
-            sed -i '/^\s*#\?\s*android.build_tools_version/d' buildozer.spec
-            sed -i '/^\[app\]/a android.build_tools_version = 34.0.0' buildozer.spec
-          else
-            echo "!!! buildozer.spec отсутствует — buildozer создаст свой с ошибочной версией !!!"
-          fi
-          echo "--- Проверка версии build-tools в spec: ---"
-          grep -n build_tools_version buildozer.spec || true
+          # 1. Принудительно правим spec
+          sed -i '/android\.build_tools_version/d' buildozer.spec
+          sed -i '/^\[app\]/a android.build_tools_version = 34.0.0' buildozer.spec
+          grep -n build_tools_version buildozer.spec
+          # 2. Заменяем битую версию прямо в исходниках buildozer/p4a, если она там зашита
+          SITE=$(python3 -c "import site; print(site.getsitepackages()[0])")
+          grep -rl "38.0.0rc2" "$SITE" 2>/dev/null | while read -r f; do
+            sed -i 's/38\.0\.0rc2/34.0.0/g' "$f"
+            echo "Patched: $f"
+          done
+          echo "--- Остатки 38.0.0rc2 в пакетах: ---"
+          grep -rl "38.0.0rc2" "$SITE" 2>/dev/null || echo "чисто"
 
       - name: Build APK
         env:
