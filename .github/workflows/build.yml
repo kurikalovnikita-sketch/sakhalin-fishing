@@ -30,7 +30,7 @@ jobs:
       - name: Install Android build-tools
         run: |
           yes | sdkmanager --licenses
-          sdkmanager "platforms;android-33" "build-tools;33.0.0"
+          sdkmanager "platforms;android-33" "build-tools;34.0.0"
 
       - name: Install system dependencies
         run: |
@@ -45,7 +45,7 @@ jobs:
       - name: Build APK
         run: |
           export JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64
-          buildozer -v android debug
+          echo y | buildozer -v android debug
 
       - uses: actions/upload-artifact@v4
         with:
