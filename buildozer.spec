@@ -15,4 +15,4 @@ android.ndk = 25b
 android.archs = arm64-v8a
 android.accept_sdk_license = True
 android.buildtools = 33.0.0
-android.skip_update = True
+android.skip_update = False
